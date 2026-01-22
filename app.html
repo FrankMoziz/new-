@@ -1,0 +1,1904 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>StreamFinder — Discover Movies & TV Shows (Legal)</title>
+  <meta name="description" content="Discover movies and TV shows and find official places to watch. This website does not host any video content." />
+  <meta name="theme-color" content="#0b0b10" />
+  <meta property="og:title" content="StreamFinder — Discover Movies & TV Shows" />
+  <meta property="og:description" content="Find what to watch and where to watch it legally." />
+  <meta name="robots" content="index,follow" />
+  <style>
+    :root{
+      --bg0:#0b0b10;
+      --bg1:#11121a;
+      --card:#151826;
+      --card2:#1a1f33;
+      --text:#f2f4ff;
+      --muted:#a9b0d0;
+      --muted2:#7e86a8;
+      --border:rgba(255,255,255,.08);
+      --shadow:0 18px 40px rgba(0,0,0,.45);
+      --accent:#e50914;
+      --accent2:#ff3a44;
+      --good:#4ade80;
+      --warn:#fbbf24;
+      --radius:18px;
+      --radius2:14px;
+      --ring:0 0 0 3px rgba(229, 9, 20, .25);
+      --max:1200px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    [data-theme="light"]{
+      --bg0:#f7f7fb;
+      --bg1:#ffffff;
+      --card:#ffffff;
+      --card2:#f1f3fb;
+      --text:#0f1222;
+      --muted:#4d5470;
+      --muted2:#6b7394;
+      --border:rgba(15,18,34,.10);
+      --shadow:0 16px 34px rgba(18,24,40,.10);
+      --ring:0 0 0 3px rgba(229, 9, 20, .18);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:
+        radial-gradient(1100px 500px at 10% -10%, rgba(229,9,20,.20), transparent 60%),
+        radial-gradient(900px 450px at 90% 0%, rgba(90, 70, 255, .18), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 40%, var(--bg0));
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{max-width:var(--max); margin:0 auto; padding:16px}
+    header{
+      position:sticky; top:0; z-index:50;
+      backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--bg0) 70%, transparent);
+      border-bottom:1px solid var(--border);
+    }
+
+    .topbar{
+      display:flex; align-items:center; gap:12px;
+      padding:12px 16px;
+      max-width:var(--max); margin:0 auto;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width: 180px;
+    }
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.25), transparent 60%),
+                  linear-gradient(135deg, var(--accent), #8b0f17);
+      box-shadow: 0 10px 24px rgba(229,9,20,.22);
+      display:grid; place-items:center;
+      font-weight:900;
+    }
+    .brand h1{
+      font-size:14px; line-height:1.1; margin:0;
+      letter-spacing:.2px;
+    }
+    .brand .sub{
+      font-size:12px; color:var(--muted2); margin-top:2px;
+    }
+
+    .search{
+      flex:1;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius:999px;
+      background: color-mix(in srgb, var(--card) 72%, transparent);
+      border:1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+      min-width: 0;
+    }
+    .search .icon{opacity:.85}
+    .search input{
+      flex:1; min-width: 0;
+      border:none; outline:none;
+      background:transparent;
+      color:var(--text);
+      font-size:14px;
+    }
+    .search input::placeholder{color:var(--muted2)}
+    .kbd{
+      font-size:12px; color:var(--muted2);
+      padding:4px 8px;
+      border-radius:10px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card2) 82%, transparent);
+      white-space:nowrap;
+    }
+
+    .actions{display:flex; align-items:center; gap:8px}
+    .btn{
+      border:none; outline:none;
+      border-radius:14px;
+      padding:10px 12px;
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      border:1px solid var(--border);
+      color:var(--text);
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select:none;
+      display:inline-flex; align-items:center; gap:8px;
+      font-weight:650;
+      font-size:13px;
+    }
+    .btn:hover{transform: translateY(-1px); background: color-mix(in srgb, var(--card2) 85%, transparent)}
+    .btn:active{transform: translateY(0px)}
+    .btn:focus-visible{box-shadow: var(--ring)}
+    .btn.primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent;
+      box-shadow: 0 14px 28px rgba(229,9,20,.22);
+    }
+    .btn.primary:hover{filter:brightness(1.02)}
+    .btn.ghost{background:transparent}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 75%, transparent);
+      color:var(--muted);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:999px; background: var(--warn);
+      box-shadow: 0 0 0 4px rgba(251,191,36,.14);
+    }
+    .dot.ok{background: var(--good); box-shadow: 0 0 0 4px rgba(74,222,128,.14)}
+
+    .hero{
+      padding:14px 16px 4px;
+      max-width:var(--max); margin:0 auto;
+      display:grid; gap:12px;
+    }
+    .heroCard{
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--card) 88%, transparent),
+        color-mix(in srgb, var(--card2) 92%, transparent));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      padding:14px;
+      box-shadow: var(--shadow);
+      display:flex; justify-content:space-between; gap:10px;
+      align-items:flex-start;
+    }
+    .heroTitle{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .heroMeta{
+      margin-top:6px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+      max-width: 70ch;
+    }
+    .heroRight{
+      display:flex; flex-direction:column; gap:8px; align-items:flex-end;
+      min-width: 160px;
+    }
+
+    .panelRow{
+      margin-top: 8px;
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+
+    .filters{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    .select{
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+      color:var(--text);
+      font-size:13px;
+      outline:none;
+      cursor:pointer;
+      max-width: 100%;
+    }
+    .select:focus-visible{box-shadow: var(--ring)}
+
+    .chips{
+      display:flex; gap:8px; flex-wrap:wrap; align-items:center;
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card2) 72%, transparent);
+      color:var(--muted);
+      font-size:12px;
+      user-select:none;
+      cursor:pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+    }
+    .chip:hover{transform: translateY(-1px)}
+    .chip[aria-pressed="true"]{
+      background: color-mix(in srgb, rgba(229,9,20,.18) 72%, var(--card2));
+      border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+      color: var(--text);
+    }
+
+    .grid{
+      padding:12px 16px 28px;
+      max-width:var(--max); margin:0 auto;
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap:12px;
+    }
+    @media (min-width: 600px){
+      .grid{grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px;}
+    }
+    @media (min-width: 900px){
+      .grid{grid-template-columns: repeat(5, minmax(0,1fr)); gap:16px;}
+      .brand h1{font-size:15px}
+      .brand .sub{font-size:12px}
+    }
+
+    .card{
+      border-radius: var(--radius2);
+      border:1px solid var(--border);
+      overflow:hidden;
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--card) 92%, transparent),
+        color-mix(in srgb, var(--card2) 92%, transparent));
+      box-shadow: 0 12px 28px rgba(0,0,0,.25);
+      cursor:pointer;
+      transform: translateZ(0);
+      transition: transform .14s ease, filter .14s ease, border-color .14s ease;
+      min-height: 250px;
+      display:flex; flex-direction:column;
+    }
+    .card:hover{transform: translateY(-3px) scale(1.01); border-color: color-mix(in srgb, var(--accent) 26%, var(--border))}
+    .card:focus-visible{outline:none; box-shadow: var(--ring), 0 12px 28px rgba(0,0,0,.25)}
+    .poster{
+      position:relative;
+      aspect-ratio: 2 / 3;
+      background:
+        radial-gradient(600px 300px at 30% 20%, rgba(255,255,255,.12), transparent 58%),
+        linear-gradient(135deg, rgba(229,9,20,.25), rgba(90,70,255,.18)),
+        linear-gradient(180deg, color-mix(in srgb, var(--card2) 85%, transparent), color-mix(in srgb, var(--card) 85%, transparent));
+      border-bottom:1px solid var(--border);
+    }
+    .poster img{
+      width:100%; height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .posterFallback{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding:10px;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.70) 80%);
+    }
+    .badgeRow{
+      position:absolute; top:10px; left:10px; right:10px;
+      display:flex; justify-content:space-between; gap:8px;
+      pointer-events:none;
+    }
+    .badge{
+      pointer-events:none;
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 8px;
+      border-radius:999px;
+      background: rgba(0,0,0,.55);
+      border: 1px solid rgba(255,255,255,.14);
+      color: rgba(255,255,255,.92);
+      font-size:12px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 22px rgba(0,0,0,.18);
+      white-space:nowrap;
+      max-width: 100%;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .badge strong{font-weight:850}
+    .badge .star{filter: drop-shadow(0 2px 8px rgba(0,0,0,.35))}
+
+    .cardBody{
+      padding:10px 10px 12px;
+      display:flex; flex-direction:column; gap:6px;
+      min-height: 86px;
+    }
+    .title{
+      font-size:13px; font-weight:850; line-height:1.25;
+      display:-webkit-box;
+      -webkit-line-clamp:2;
+      -webkit-box-orient: vertical;
+      overflow:hidden;
+      letter-spacing:.15px;
+    }
+    .meta{
+      color:var(--muted);
+      font-size:12px;
+      display:flex; flex-wrap:wrap; gap:8px;
+      align-items:center;
+    }
+    .muted{color:var(--muted)}
+    .tiny{font-size:12px; color:var(--muted2)}
+    .skeleton{
+      position:relative;
+      overflow:hidden;
+      background: color-mix(in srgb, var(--card2) 70%, transparent);
+    }
+    .skeleton::after{
+      content:"";
+      position:absolute; inset:-20%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.10), transparent);
+      transform: translateX(-60%);
+      animation: shimmer 1.4s infinite;
+    }
+    @keyframes shimmer{
+      0%{transform: translateX(-60%)}
+      100%{transform: translateX(60%)}
+    }
+    .skeleton .poster{background: color-mix(in srgb, var(--card2) 78%, transparent)}
+    .skeletonLine{
+      height: 10px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--card2) 74%, transparent);
+      margin-top: 8px;
+    }
+    .skeletonLine.short{width: 70%}
+    .skeletonLine.tiny{width: 45%}
+
+    .loadMoreRow{
+      max-width:var(--max);
+      margin:0 auto;
+      padding: 0 16px 26px;
+      display:flex; justify-content:center; align-items:center; gap:12px;
+    }
+
+    .disclaimer{
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 10px 16px 18px;
+      color: var(--muted2);
+      font-size: 12px;
+      text-align:center;
+    }
+
+    .modalOverlay{
+      position:fixed; inset:0; z-index:2000;
+      background: rgba(0,0,0,.68);
+      display:none;
+      padding: 18px;
+    }
+    .modalOverlay.show{display:grid; place-items:center}
+    .modal{
+      width:min(980px, 100%);
+      max-height: min(92vh, 920px);
+      overflow:hidden;
+      border-radius: 22px;
+      background: linear-gradient(180deg,
+        color-mix(in srgb, var(--card) 92%, transparent),
+        color-mix(in srgb, var(--card2) 92%, transparent));
+      border:1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0,0,0,.55);
+      display:grid;
+      grid-template-rows: auto 1fr;
+    }
+    .modalHeader{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      padding: 12px 12px 10px;
+      border-bottom:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 88%, transparent);
+    }
+    .modalHeader .left{
+      display:flex; align-items:center; gap:10px;
+      min-width: 0;
+    }
+    .modalHeader .left .miniPoster{
+      width:34px; height:34px; border-radius: 12px;
+      background: linear-gradient(135deg, rgba(229,9,20,.22), rgba(90,70,255,.16));
+      border:1px solid var(--border);
+      display:grid; place-items:center;
+      font-weight:900;
+    }
+    .modalHeader h2{
+      margin:0;
+      font-size: 14px;
+      letter-spacing:.2px;
+      overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    }
+    .modalBody{
+      overflow:auto;
+      padding: 14px;
+    }
+    .detailGrid{
+      display:grid; gap:14px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 860px){
+      .detailGrid{grid-template-columns: 340px 1fr; align-items:start}
+    }
+    .detailPoster{
+      border-radius: 18px;
+      border:1px solid var(--border);
+      overflow:hidden;
+      background:
+        radial-gradient(600px 300px at 30% 20%, rgba(255,255,255,.12), transparent 58%),
+        linear-gradient(135deg, rgba(229,9,20,.18), rgba(90,70,255,.14)),
+        linear-gradient(180deg, color-mix(in srgb, var(--card2) 85%, transparent), color-mix(in srgb, var(--card) 85%, transparent));
+      aspect-ratio: 2/3;
+      position:relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+    .detailPoster img{width:100%; height:100%; object-fit:cover; display:block}
+    .detailPoster .fallback{
+      position:absolute; inset:0;
+      display:flex; flex-direction:column; justify-content:flex-end;
+      padding: 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.70) 80%);
+    }
+    .detailPoster .fallback .big{
+      font-weight: 900;
+      letter-spacing: .2px;
+      line-height:1.2;
+    }
+
+    .kvs{
+      display:flex; flex-wrap:wrap; gap:8px;
+      margin: 10px 0 12px;
+    }
+    .kv{
+      display:inline-flex; gap:8px; align-items:center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card2) 70%, transparent);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .kv b{color: var(--text)}
+    .overview{
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 13px;
+      margin: 0;
+      white-space: pre-wrap;
+    }
+
+    .section{
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sectionTitle{
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      margin-bottom: 8px;
+    }
+    .sectionTitle h3{
+      margin:0;
+      font-size: 13px;
+      letter-spacing:.2px;
+    }
+    .providers{
+      display:flex; flex-wrap:wrap; gap:8px;
+    }
+    .providerChip{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background: color-mix(in srgb, var(--card) 75%, transparent);
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 100%;
+    }
+    .providerChip .picon{
+      width:18px; height:18px; border-radius: 6px;
+      border:1px solid var(--border);
+      display:grid; place-items:center;
+      background: color-mix(in srgb, var(--card2) 70%, transparent);
+      color: var(--text);
+      font-weight: 900;
+      font-size: 11px;
+      flex: 0 0 auto;
+    }
+
+    .ctaRow{
+      display:flex; flex-wrap:wrap; gap:10px;
+      margin-top: 12px;
+    }
+    .linkBtn{
+      text-decoration:none;
+    }
+
+    .accordion{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      overflow:hidden;
+      background: color-mix(in srgb, var(--card) 78%, transparent);
+    }
+    .accHead{
+      width:100%;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding: 12px;
+      background: transparent;
+      border:none;
+      color: var(--text);
+      cursor:pointer;
+      font-weight: 850;
+      font-size: 13px;
+    }
+    .accHead:focus-visible{box-shadow: var(--ring)}
+    .accBody{
+      display:none;
+      padding: 0 12px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .accordion[data-open="true"] .accBody{display:block}
+    .accBody ul{margin: 8px 0 0 18px}
+    .accBody li{margin: 6px 0}
+
+    footer{
+      border-top:1px solid var(--border);
+      padding: 20px 16px;
+      color: var(--muted2);
+      text-align:center;
+      font-size: 14px;
+      background: color-mix(in srgb, var(--bg0) 75%, transparent);
+    }
+
+    /* Small screens */
+    @media (max-width: 420px){
+      .brand{min-width: unset}
+      .kbd{display:none}
+      .heroRight{min-width: unset}
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{scroll-behavior:auto !important}
+      .card, .btn, .chip{transition:none !important}
+      .skeleton::after{animation:none !important}
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+  <header>
+    <div class="topbar">
+      <div class="brand" aria-label="StreamFinder Home">
+        <div class="logo" aria-hidden="true">S</div>
+        <div>
+          <h1>StreamFinder</h1>
+          <div class="sub">Discover. Filter. Watch legally.</div>
+        </div>
+      </div>
+
+      <div class="search" role="search" aria-label="Search">
+        <span class="icon" aria-hidden="true">🔎</span>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search movies, web series, TV shows…" aria-label="Search movies and TV shows" />
+        <span class="kbd" aria-hidden="true">Enter</span>
+      </div>
+
+      <div class="actions">
+        <button id="watchlistBtn" class="btn" type="button" aria-label="Open watchlist">
+          🧾 <span class="hideSm">Watchlist</span>
+        </button>
+        <button id="adminBtn" class="btn" type="button" aria-label="Open admin panel placeholder">
+          🛠️ <span class="hideSm">Admin</span>
+        </button>
+        <button id="themeBtn" class="btn" type="button" aria-label="Toggle theme">
+          🌙
+        </button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="heroCard" aria-label="Info banner">
+        <div>
+          <h2 class="heroTitle">Netflix-style discovery UI — strictly legal & compliant</h2>
+          <div class="heroMeta">
+            Shows metadata only (ratings, genres, cast, trailers). “Watch Now” redirects to official OTT pages/search.
+            <span class="muted">No movies/episodes are hosted or streamed here.</span>
+          </div>
+
+          <div class="panelRow">
+            <span id="connPill" class="pill" aria-live="polite">
+              <span id="connDot" class="dot" aria-hidden="true"></span>
+              <span id="connText">Waiting for host…</span>
+            </span>
+            <span class="pill" title="In strict sandboxed iframes, the parent page should fetch TMDB and post results to this UI.">
+              🧩 Host-bridge mode
+            </span>
+          </div>
+        </div>
+
+        <div class="heroRight">
+          <button id="refreshBtn" class="btn primary" type="button" aria-label="Refresh results">↻ Refresh</button>
+          <span class="tiny">Tip: Try “Dune”, “Dark”, “Money Heist”</span>
+        </div>
+      </div>
+
+      <div class="filters" aria-label="Filters and sorting">
+        <select id="typeSel" class="select" aria-label="Content type filter">
+          <option value="all" selected>All (Movies + TV)</option>
+          <option value="movie">Movies</option>
+          <option value="tv">TV Shows</option>
+        </select>
+
+        <select id="langSel" class="select" aria-label="Original language filter">
+          <option value="" selected>Language: Any</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+          <option value="fr">French</option>
+          <option value="ja">Japanese</option>
+          <option value="ko">Korean</option>
+          <option value="ta">Tamil</option>
+          <option value="te">Telugu</option>
+        </select>
+
+        <select id="genreSel" class="select" aria-label="Genre filter">
+          <option value="" selected>Genre: Any</option>
+        </select>
+
+        <select id="platformSel" class="select" aria-label="Streaming platform filter">
+          <option value="" selected>Platform: Any</option>
+          <option value="netflix">Netflix</option>
+          <option value="prime_video">Prime Video</option>
+          <option value="disney_plus">Disney+</option>
+          <option value="hotstar">Disney+ Hotstar</option>
+          <option value="apple_tv">Apple TV</option>
+          <option value="zee5">Zee5</option>
+          <option value="sonyliv">SonyLIV</option>
+          <option value="hulu">Hulu</option>
+          <option value="hbo_max">Max</option>
+          <option value="paramount_plus">Paramount+</option>
+        </select>
+
+        <select id="ratingSel" class="select" aria-label="Minimum rating filter">
+          <option value="" selected>Min rating: Any</option>
+          <option value="6">6+</option>
+          <option value="7">7+</option>
+          <option value="8">8+</option>
+          <option value="9">9+</option>
+        </select>
+
+        <select id="yearSel" class="select" aria-label="Release year filter">
+          <option value="" selected>Year: Any</option>
+        </select>
+
+        <select id="sortSel" class="select" aria-label="Sort order">
+          <option value="popularity.desc" selected>Sort: Popular</option>
+          <option value="vote_average.desc">Sort: Rating</option>
+          <option value="primary_release_date.desc">Sort: Newest</option>
+          <option value="first_air_date.desc">Sort: Newest (TV)</option>
+        </select>
+
+        <div class="chips" aria-label="Quick filters">
+          <button class="chip" id="chipTrending" type="button" aria-pressed="true">🔥 Trending</button>
+          <button class="chip" id="chipTop" type="button" aria-pressed="false">🏆 Top Rated</button>
+          <button class="chip" id="chipNew" type="button" aria-pressed="false">🆕 New</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid" id="grid" aria-label="Results grid">
+      <!-- Skeletons injected -->
+    </section>
+
+    <div class="loadMoreRow">
+      <button id="loadMoreBtn" class="btn" type="button" aria-label="Load more results">Load more</button>
+      <span id="pageInfo" class="tiny" aria-live="polite"></span>
+    </div>
+
+    <div class="disclaimer" aria-label="Legal disclaimer">
+      This website does not host any video content.
+    </div>
+  </main>
+
+  <!-- Details Modal -->
+  <div class="modalOverlay" id="detailsOverlay" role="dialog" aria-modal="true" aria-label="Title details">
+    <div class="modal" role="document">
+      <div class="modalHeader">
+        <div class="left">
+          <div class="miniPoster" id="miniPoster" aria-hidden="true">🎬</div>
+          <h2 id="detailsTitle">Loading…</h2>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button class="btn" id="watchToggleBtn" type="button" aria-label="Add or remove from watchlist">➕ Watchlist</button>
+          <button class="btn" id="closeDetailsBtn" type="button" aria-label="Close details">✕</button>
+        </div>
+      </div>
+
+      <div class="modalBody">
+        <div class="detailGrid">
+          <div>
+            <div class="detailPoster" id="detailPoster">
+              <img id="detailPosterImg" alt="" loading="lazy" style="display:none;">
+              <div class="fallback" id="detailPosterFallback">
+                <div class="big" id="detailPosterBig">🎞️</div>
+                <div class="tiny" id="detailPosterTiny">Poster unavailable in sandbox</div>
+              </div>
+            </div>
+
+            <div class="ctaRow" style="margin-top:12px;">
+              <a id="watchNowBtn" class="btn primary linkBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Watch now on an official platform">
+                ▶ Watch Now
+              </a>
+              <button id="trailerBtn" class="btn" type="button" aria-label="Open official trailer">🎥 Trailer</button>
+              <a id="tmdbBtn" class="btn linkBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open official TMDB page">
+                ℹ️ TMDB
+              </a>
+              <a id="imdbBtn" class="btn linkBtn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open official IMDb page">
+                ⭐ IMDb
+              </a>
+            </div>
+
+            <p class="tiny" style="margin-top:10px; line-height:1.4;">
+              Trailers and “Watch Now” open official sources in a new tab. No movies/episodes are streamed here.
+            </p>
+          </div>
+
+          <div>
+            <div class="kvs" id="detailKvs" aria-label="Key metadata">
+              <!-- filled -->
+            </div>
+
+            <p class="overview" id="detailOverview"></p>
+
+            <div class="section" aria-label="Availability section">
+              <div class="sectionTitle">
+                <h3>Availability (Official)</h3>
+                <span class="tiny" id="availabilityNote">Informational only</span>
+              </div>
+              <div class="providers" id="providersRow"></div>
+              <div class="tiny" style="margin-top:10px; line-height:1.4;">
+                Provider availability can vary by country/region. For the most accurate info, use the official provider or TMDB “Where to Watch”.
+              </div>
+            </div>
+
+            <div class="section" aria-label="Languages section">
+              <div class="sectionTitle">
+                <h3>Audio & Subtitles</h3>
+                <span class="tiny">Informational only</span>
+              </div>
+              <div class="tiny" id="langInfo">Not available</div>
+            </div>
+
+            <div class="section" aria-label="Cast and crew section">
+              <div class="accordion" id="castAcc" data-open="false">
+                <button class="accHead" type="button" aria-label="Toggle cast and crew">
+                  <span>Cast & Crew</span>
+                  <span class="tiny" id="castChevron">▾</span>
+                </button>
+                <div class="accBody">
+                  <div id="castBody" class="tiny">Not available</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section" aria-label="Compliance section">
+              <div class="tiny">
+                Compliance: metadata-only discovery UI. No hosting, streaming, or downloading of copyrighted video content.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Watchlist Modal -->
+  <div class="modalOverlay" id="watchOverlay" role="dialog" aria-modal="true" aria-label="Watchlist">
+    <div class="modal" role="document" style="width:min(860px,100%);">
+      <div class="modalHeader">
+        <div class="left">
+          <div class="miniPoster" aria-hidden="true">🧾</div>
+          <h2>Watchlist</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="closeWatchBtn" type="button" aria-label="Close watchlist">✕</button>
+        </div>
+      </div>
+      <div class="modalBody">
+        <p class="tiny" style="margin:0 0 12px; line-height:1.4;">
+          In strict sandboxed iframes, persistent storage may be unavailable. This watchlist is kept in-memory unless the host page implements persistence via the bridge.
+        </p>
+        <div id="watchList" class="grid" style="padding:0; max-width:none;"></div>
+        <div class="loadMoreRow" style="padding: 16px 0 0;">
+          <button id="clearWatchBtn" class="btn" type="button" aria-label="Clear watchlist">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Placeholder Modal -->
+  <div class="modalOverlay" id="adminOverlay" role="dialog" aria-modal="true" aria-label="Admin panel placeholder">
+    <div class="modal" role="document" style="width:min(760px,100%);">
+      <div class="modalHeader">
+        <div class="left">
+          <div class="miniPoster" aria-hidden="true">🛠️</div>
+          <h2>Admin Panel (Placeholder)</h2>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" id="closeAdminBtn" type="button" aria-label="Close admin panel">✕</button>
+        </div>
+      </div>
+      <div class="modalBody">
+        <p class="overview" style="margin:0;">
+          Future-ready space for moderation, featured collections, editorial picks, affiliate link management, and ad configuration.
+          <br><br>
+          In production: protect behind auth, audit logs, rate limits, and role-based access control.
+        </p>
+        <div class="section">
+          <div class="sectionTitle"><h3>Host Bridge Integration (what this iframe expects)</h3></div>
+          <div class="tiny" style="line-height:1.45;">
+            This UI runs in a sandboxed iframe without network calls. The parent page should fetch TMDB and post results here via <code>postMessage</code>.
+            <br><br>
+            Messages:
+            <ul>
+              <li><code>SF_HELLO</code> (from iframe) → <code>SF_HELLO_ACK</code> (from parent)</li>
+              <li><code>SF_REQ</code> (from iframe) with <code>action</code>: <code>DISCOVER</code>, <code>SEARCH</code>, <code>DETAILS</code>, <code>GENRES</code></li>
+              <li><code>SF_RES</code> (from parent) with matching <code>id</code></li>
+              <li>Optional: <code>WATCHLIST_GET</code> / <code>WATCHLIST_SET</code> for persistence</li>
+            </ul>
+            The iframe uses a per-session <code>token</code> to ignore unrelated messages (useful when <code>origin</code> is <code>null</code>).
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Made by Frankmoziz ❤️<br>
+    Showing love to my friends Soloman and Normal X
+  </footer>
+
+  <script>
+    ;(() => {
+      "use strict";
+
+      // =========================
+      // Bridge (postMessage) layer
+      // =========================
+      const BRIDGE = (() => {
+        const token = "sf_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+        const isEmbedded = !!(window.parent && window.parent !== window);
+        let hostReady = false;
+        let hostInfo = null;
+
+        const pending = new Map();
+        const listeners = new Set();
+
+        function isValidMsg(msg){
+          return msg && typeof msg === "object" && msg.__sf === 1 && msg.token === token;
+        }
+
+        function post(obj){
+          if (!isEmbedded) return false;
+          try{
+            window.parent.postMessage(obj, "*");
+            return true;
+          }catch(_e){
+            return false;
+          }
+        }
+
+        function onMessage(ev){
+          const msg = ev.data;
+          if (!isValidMsg(msg)) return;
+
+          if (msg.kind === "SF_HELLO_ACK"){
+            hostReady = true;
+            hostInfo = msg.payload || null;
+            for (const fn of listeners) { try{ fn({type:"host", ready:true, info: hostInfo}); }catch(_e){} }
+            return;
+          }
+
+          if (msg.kind === "SF_RES"){
+            const p = pending.get(msg.id);
+            if (!p) return;
+            pending.delete(msg.id);
+            if (msg.ok) p.resolve(msg.payload);
+            else p.reject(new Error((msg.error && msg.error.message) || "Host request failed"));
+            return;
+          }
+
+          if (msg.kind === "SF_EVT"){
+            for (const fn of listeners) { try{ fn({type:"event", event: msg.event, payload: msg.payload}); }catch(_e){} }
+          }
+        }
+
+        window.addEventListener("message", onMessage);
+
+        function hello(){
+          if (!isEmbedded) return Promise.resolve({embedded:false});
+          const ok = post({__sf:1, kind:"SF_HELLO", token, payload:{ version:"1.0.0", wants:["DISCOVER","SEARCH","DETAILS","GENRES","WATCHLIST_GET","WATCHLIST_SET"] }});
+          if (!ok) return Promise.resolve({embedded:true, ok:false});
+
+          // We cannot "wait later" in narrative, but at runtime we can set a short timeout and fall back.
+          return new Promise((resolve) => {
+            let done = false;
+            const t = setTimeout(() => {
+              if (done) return;
+              done = true;
+              resolve({embedded:true, ok:false});
+            }, 700);
+
+            const unsubscribe = subscribe((evt) => {
+              if (evt.type === "host" && evt.ready){
+                if (done) return;
+                done = true;
+                clearTimeout(t);
+                unsubscribe();
+                resolve({embedded:true, ok:true, info: evt.info});
+              }
+            });
+          });
+        }
+
+        function request(action, payload){
+          if (!isEmbedded || !hostReady) return Promise.reject(new Error("Host bridge not available"));
+          const id = "req_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16);
+          const msg = {__sf:1, kind:"SF_REQ", token, id, action, payload: payload || {}};
+
+          return new Promise((resolve, reject) => {
+            pending.set(id, {resolve, reject});
+            const ok = post(msg);
+            if (!ok){
+              pending.delete(id);
+              reject(new Error("Unable to message host"));
+              return;
+            }
+            setTimeout(() => {
+              if (!pending.has(id)) return;
+              pending.delete(id);
+              reject(new Error("Host timed out"));
+            }, 8000);
+          });
+        }
+
+        function subscribe(fn){
+          listeners.add(fn);
+          return () => listeners.delete(fn);
+        }
+
+        function openUrl(url){
+          // Prefer host to open (works even if iframe blocks popups), else attempt window.open.
+          if (isEmbedded && hostReady){
+            post({__sf:1, kind:"SF_EVT", token, event:"OPEN_URL", payload:{url}});
+            return true;
+          }
+          try{
+            window.open(url, "_blank", "noopener,noreferrer");
+            return true;
+          }catch(_e){
+            return false;
+          }
+        }
+
+        function getHostState(){
+          return { token, isEmbedded, hostReady, hostInfo };
+        }
+
+        return { hello, request, subscribe, openUrl, getHostState };
+      })();
+
+      // =========================
+      // Mock fallback dataset
+      // =========================
+      const MOCK_GENRES = [
+        {id:28, name:"Action"}, {id:12, name:"Adventure"}, {id:16, name:"Animation"}, {id:35, name:"Comedy"},
+        {id:80, name:"Crime"}, {id:18, name:"Drama"}, {id:14, name:"Fantasy"}, {id:27, name:"Horror"},
+        {id:9648, name:"Mystery"}, {id:10749, name:"Romance"}, {id:878, name:"Sci‑Fi"}, {id:53, name:"Thriller"},
+        {id:10759, name:"Action & Adventure"}, {id:10765, name:"Sci‑Fi & Fantasy"}
+      ];
+
+      const MOCK_ITEMS = [
+        { id: 603, mediaType:"movie", title:"The Matrix", year:1999, rating:{source:"tmdb", value:8.2}, genres:["Action","Sci‑Fi"], runtime:136,
+          overview:"A hacker learns the nature of reality and his role in the war against its controllers.",
+          providers:["netflix","prime_video"], imdbId:"tt0133093", tmdbPath:"/movie/603" },
+        { id: 1399, mediaType:"tv", title:"Game of Thrones", year:2011, rating:{source:"tmdb", value:8.4}, genres:["Drama","Fantasy"], runtime:57,
+          overview:"Nine noble families wage war against each other to gain control over the mythical land of Westeros.",
+          providers:["hbo_max"], imdbId:"tt0944947", tmdbPath:"/tv/1399" },
+        { id: 66732, mediaType:"tv", title:"Stranger Things", year:2016, rating:{source:"tmdb", value:8.6}, genres:["Drama","Sci‑Fi"], runtime:50,
+          overview:"When a young boy vanishes, a small town uncovers a mystery involving secret experiments and supernatural forces.",
+          providers:["netflix"], imdbId:"tt4574334", tmdbPath:"/tv/66732" },
+        { id: 438631, mediaType:"movie", title:"Dune", year:2021, rating:{source:"tmdb", value:7.8}, genres:["Sci‑Fi","Adventure"], runtime:155,
+          overview:"A noble family becomes embroiled in a war for control over the galaxy's most valuable asset while its heir becomes haunted by visions.",
+          providers:["hbo_max","apple_tv"], imdbId:"tt1160419", tmdbPath:"/movie/438631" },
+        { id: 71446, mediaType:"tv", title:"Money Heist", year:2017, rating:{source:"tmdb", value:8.3}, genres:["Crime","Drama"], runtime:45,
+          overview:"A mastermind plans the biggest heist in history, recruiting eight thieves with a single shared characteristic: none have anything to lose.",
+          providers:["netflix"], imdbId:"tt6468322", tmdbPath:"/tv/71446" },
+        { id: 94605, mediaType:"tv", title:"Arcane", year:2021, rating:{source:"tmdb", value:8.7}, genres:["Animation","Drama"], runtime:40,
+          overview:"Amid the tension between twin cities, two sisters fight on opposing sides of a war fueled by magical technology and clashing convictions.",
+          providers:["netflix"], imdbId:"tt11126994", tmdbPath:"/tv/94605" },
+      ];
+
+      // =========================
+      // Utilities
+      // =========================
+      const $ = (sel, root=document) => root.querySelector(sel);
+      const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+      const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+      const esc = (s) => (""+s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const debounce = (fn, ms=280) => { let t; return (...args) => { clearTimeout(t); t=setTimeout(() => fn(...args), ms); }; };
+
+      function normalizeProviderSlug(p){
+        return (p || "").toLowerCase().replace(/\s+/g, "_").replace(/[^\w_]/g, "");
+      }
+
+      function providerLabelFromSlug(slug){
+        const map = {
+          netflix: "Netflix",
+          prime_video: "Prime Video",
+          amazon_prime_video: "Prime Video",
+          disney_plus: "Disney+",
+          hotstar: "Disney+ Hotstar",
+          apple_tv: "Apple TV",
+          zee5: "Zee5",
+          sonyliv: "SonyLIV",
+          hulu: "Hulu",
+          hbo_max: "Max",
+          max: "Max",
+          paramount_plus: "Paramount+"
+        };
+        return map[slug] || slug.replace(/_/g," ").replace(/\b\w/g, m => m.toUpperCase());
+      }
+
+      function providerSearchUrl(slug, title){
+        const q = encodeURIComponent(title || "");
+        // Official provider search pages (best-effort; may change over time).
+        switch(slug){
+          case "netflix": return `https://www.netflix.com/search?q=${q}`;
+          case "prime_video":
+          case "amazon_prime_video": return `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${q}`;
+          case "disney_plus": return `https://www.disneyplus.com/search/${q}`;
+          case "hotstar": return `https://www.hotstar.com/in/search?q=${q}`;
+          case "apple_tv": return `https://tv.apple.com/search?term=${q}`;
+          case "zee5": return `https://www.zee5.com/search?q=${q}`;
+          case "sonyliv": return `https://www.sonyliv.com/search/${q}`;
+          case "hulu": return `https://www.hulu.com/search?q=${q}`;
+          case "hbo_max":
+          case "max": return `https://play.max.com/search?q=${q}`;
+          case "paramount_plus": return `https://www.paramountplus.com/search/?query=${q}`;
+          default: return "";
+        }
+      }
+
+      function tmdbTitleUrl(item){
+        // Official TMDB title pages (metadata + watch provider page).
+        // This link is safe/legal and avoids deep-link guessing.
+        if (!item || !item.tmdbPath) return "https://www.themoviedb.org/";
+        return `https://www.themoviedb.org${item.tmdbPath}`;
+      }
+
+      function tmdbWatchUrl(item){
+        if (!item) return "https://www.themoviedb.org/";
+        const path = item.tmdbPath || (item.mediaType === "tv" ? `/tv/${item.id}` : `/movie/${item.id}`);
+        return `https://www.themoviedb.org${path}/watch`;
+      }
+
+      function imdbTitleUrl(imdbId){
+        if (!imdbId) return "https://www.imdb.com/";
+        return `https://www.imdb.com/title/${encodeURIComponent(imdbId)}/`;
+      }
+
+      function ratingText(r){
+        if (!r || typeof r.value !== "number") return "N/A";
+        const val = clamp(r.value, 0, 10).toFixed(1);
+        const src = (r.source || "rating").toUpperCase();
+        return `${val} (${src})`;
+      }
+
+      // =========================
+      // State
+      // =========================
+      const state = {
+        mode: "trending",          // trending | top | new | search
+        query: "",
+        filters: { type:"all", lang:"", genreId:"", platform:"", minRating:"", year:"" },
+        sort: "popularity.desc",
+        page: 1,
+        totalPages: 1,
+        loading: false,
+        host: { ok:false, info:null },
+        items: [],
+        genres: [...MOCK_GENRES],
+        watchlist: new Map(), // key: mediaType:id, value: item
+        activeItem: null
+      };
+
+      // =========================
+      // Elements
+      // =========================
+      const grid = $("#grid");
+      const q = $("#q");
+      const themeBtn = $("#themeBtn");
+      const refreshBtn = $("#refreshBtn");
+      const loadMoreBtn = $("#loadMoreBtn");
+      const pageInfo = $("#pageInfo");
+      const connDot = $("#connDot");
+      const connText = $("#connText");
+      const connPill = $("#connPill");
+
+      const typeSel = $("#typeSel");
+      const langSel = $("#langSel");
+      const genreSel = $("#genreSel");
+      const platformSel = $("#platformSel");
+      const ratingSel = $("#ratingSel");
+      const yearSel = $("#yearSel");
+      const sortSel = $("#sortSel");
+
+      const chipTrending = $("#chipTrending");
+      const chipTop = $("#chipTop");
+      const chipNew = $("#chipNew");
+
+      const detailsOverlay = $("#detailsOverlay");
+      const closeDetailsBtn = $("#closeDetailsBtn");
+      const detailsTitle = $("#detailsTitle");
+      const detailPosterImg = $("#detailPosterImg");
+      const detailPosterFallback = $("#detailPosterFallback");
+      const detailPosterBig = $("#detailPosterBig");
+      const detailKvs = $("#detailKvs");
+      const detailOverview = $("#detailOverview");
+      const providersRow = $("#providersRow");
+      const langInfo = $("#langInfo");
+      const castAcc = $("#castAcc");
+      const castBody = $("#castBody");
+      const castChevron = $("#castChevron");
+
+      const watchNowBtn = $("#watchNowBtn");
+      const trailerBtn = $("#trailerBtn");
+      const tmdbBtn = $("#tmdbBtn");
+      const imdbBtn = $("#imdbBtn");
+      const watchToggleBtn = $("#watchToggleBtn");
+
+      const watchlistBtn = $("#watchlistBtn");
+      const watchOverlay = $("#watchOverlay");
+      const closeWatchBtn = $("#closeWatchBtn");
+      const watchList = $("#watchList");
+      const clearWatchBtn = $("#clearWatchBtn");
+
+      const adminBtn = $("#adminBtn");
+      const adminOverlay = $("#adminOverlay");
+      const closeAdminBtn = $("#closeAdminBtn");
+
+      // =========================
+      // UI rendering
+      // =========================
+      function setConnStatus(ok, text){
+        connDot.classList.toggle("ok", !!ok);
+        connText.textContent = text || (ok ? "Host connected" : "Host unavailable");
+        connPill.title = ok ? "Host bridge connected (parent fetches data, iframe renders)" : "No host bridge (fallback to mock data)";
+      }
+
+      function setLoading(isLoading, initial=false){
+        state.loading = isLoading;
+        loadMoreBtn.disabled = isLoading;
+        refreshBtn.disabled = isLoading;
+        loadMoreBtn.textContent = isLoading ? "Loading…" : "Load more";
+        if (initial){
+          grid.innerHTML = "";
+          for (let i=0;i<12;i++){
+            const s = document.createElement("div");
+            s.className = "card skeleton";
+            s.setAttribute("aria-hidden","true");
+            s.innerHTML = `
+              <div class="poster"></div>
+              <div class="cardBody">
+                <div class="skeletonLine"></div>
+                <div class="skeletonLine short"></div>
+                <div class="skeletonLine tiny"></div>
+              </div>
+            `;
+            grid.appendChild(s);
+          }
+        }
+      }
+
+      function posterFallbackHTML(item){
+        const t = (item && (item.title || item.name || "Title")) + "";
+        const initials = t.split(/\s+/).slice(0,2).map(w => w[0] || "").join("").toUpperCase();
+        return `
+          <div class="posterFallback">
+            <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-end;">
+              <div style="font-weight:900; font-size:14px;">${esc(initials || "🎬")}</div>
+              <div class="tiny" style="color:rgba(255,255,255,.82); text-shadow: 0 6px 18px rgba(0,0,0,.55)">Poster</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function makeCard(item){
+        const el = document.createElement("button");
+        el.className = "card";
+        el.type = "button";
+        el.setAttribute("aria-label", `Open details for ${item.title}`);
+        el.dataset.id = item.id;
+        el.dataset.type = item.mediaType;
+
+        const year = item.year ? String(item.year) : "—";
+        const rt = (typeof item.runtime === "number" && item.runtime > 0) ? `${item.runtime}m` : "";
+        const g = Array.isArray(item.genres) ? item.genres.slice(0,2).join(" • ") : "";
+        const ratingVal = item.rating && typeof item.rating.value === "number" ? item.rating.value.toFixed(1) : "—";
+        const ratingSrc = item.rating && item.rating.source ? String(item.rating.source).toUpperCase() : "RATING";
+
+        const providers = Array.isArray(item.providers) ? item.providers.slice(0,2).map(providerLabelFromSlug).join(", ") : "";
+        const typeBadge = item.mediaType === "tv" ? "TV" : "Movie";
+
+        const hasPoster = !!item.posterUrl;
+        const safePoster = hasPoster ? String(item.posterUrl) : "";
+
+        el.innerHTML = `
+          <div class="poster">
+            <div class="badgeRow">
+              <div class="badge"><span class="star" aria-hidden="true">⭐</span><strong>${esc(ratingVal)}</strong> <span style="opacity:.85">${esc(ratingSrc)}</span></div>
+              <div class="badge">${esc(typeBadge)}</div>
+            </div>
+
+            <img loading="lazy" alt="${esc(item.title)} poster" src="${esc(safePoster)}" style="${hasPoster ? "" : "display:none;"}">
+            ${posterFallbackHTML(item)}
+          </div>
+          <div class="cardBody">
+            <div class="title">${esc(item.title || "Untitled")}</div>
+            <div class="meta">
+              <span>${esc(year)}</span>
+              ${rt ? `<span>• ${esc(rt)}</span>` : ""}
+              ${g ? `<span>• ${esc(g)}</span>` : ""}
+            </div>
+            <div class="tiny">${providers ? `Available on: ${esc(providers)}${Array.isArray(item.providers) && item.providers.length>2 ? " + more" : ""}` : "Where to watch: open details"}</div>
+          </div>
+        `;
+
+        // If poster load fails, keep fallback visible
+        const img = $("img", el);
+        if (img){
+          img.addEventListener("error", () => { img.style.display = "none"; });
+          img.addEventListener("load", () => {
+            // Hide fallback overlay for better poster view
+            const fb = $(".posterFallback", el);
+            if (fb) fb.style.display = "none";
+          });
+        }
+
+        el.addEventListener("click", () => openDetails(item));
+        return el;
+      }
+
+      function renderGrid(items, append=false){
+        if (!append) grid.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        (items || []).forEach(item => frag.appendChild(makeCard(item)));
+        grid.appendChild(frag);
+
+        const p = state.page, tp = state.totalPages;
+        pageInfo.textContent = items.length ? `Page ${p} of ${tp || "—"} • Showing ${state.items.length} results` : "No results";
+        loadMoreBtn.style.display = (p < tp) ? "inline-flex" : "none";
+      }
+
+      function fillYearOptions(){
+        yearSel.innerHTML = `<option value="" selected>Year: Any</option>`;
+        const now = new Date().getFullYear();
+        for (let y=now; y>=1950; y--){
+          const opt = document.createElement("option");
+          opt.value = String(y);
+          opt.textContent = String(y);
+          yearSel.appendChild(opt);
+        }
+      }
+
+      function fillGenreOptions(genres){
+        const current = genreSel.value;
+        genreSel.innerHTML = `<option value="" selected>Genre: Any</option>`;
+        (genres || []).slice().sort((a,b) => (a.name||"").localeCompare(b.name||"")).forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = String(g.id);
+          opt.textContent = g.name;
+          genreSel.appendChild(opt);
+        });
+        if ([...genreSel.options].some(o => o.value === current)) genreSel.value = current;
+      }
+
+      function setChipMode(mode){
+        state.mode = mode;
+        chipTrending.setAttribute("aria-pressed", String(mode === "trending"));
+        chipTop.setAttribute("aria-pressed", String(mode === "top"));
+        chipNew.setAttribute("aria-pressed", String(mode === "new"));
+      }
+
+      // =========================
+      // Details modal
+      // =========================
+      let lastFocus = null;
+
+      function showOverlay(overlayEl, focusEl){
+        lastFocus = document.activeElement;
+        overlayEl.classList.add("show");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => {
+          (focusEl || overlayEl.querySelector("button, a, input, select, textarea, [tabindex]"))?.focus?.();
+        }, 0);
+      }
+
+      function hideOverlay(overlayEl){
+        overlayEl.classList.remove("show");
+        document.body.style.overflow = "";
+        if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+      }
+
+      function setDetailsSkeleton(title="Loading…"){
+        detailsTitle.textContent = title;
+        detailPosterImg.style.display = "none";
+        detailPosterFallback.style.display = "flex";
+        detailPosterBig.textContent = "🎬";
+        detailKvs.innerHTML = `
+          <span class="kv"><b>Rating</b> <span class="muted">…</span></span>
+          <span class="kv"><b>Year</b> <span class="muted">…</span></span>
+          <span class="kv"><b>Runtime</b> <span class="muted">…</span></span>
+          <span class="kv"><b>Genres</b> <span class="muted">…</span></span>
+        `;
+        detailOverview.textContent = "";
+        providersRow.innerHTML = "";
+        langInfo.textContent = "Loading…";
+        castBody.textContent = "Loading…";
+        castAcc.dataset.open = "false";
+        castChevron.textContent = "▾";
+        watchNowBtn.href = "#";
+        tmdbBtn.href = "https://www.themoviedb.org/";
+        imdbBtn.href = "https://www.imdb.com/";
+        trailerBtn.disabled = false;
+      }
+
+      function renderDetails(item){
+        state.activeItem = item;
+
+        detailsTitle.textContent = item.title || "Untitled";
+        detailPosterBig.textContent = "🎞️ " + (item.title || "Title");
+
+        // Poster: in sandbox, external images may fail; we still try if host provides a proxy/data URL.
+        const hasPoster = !!item.posterUrl;
+        if (hasPoster){
+          detailPosterImg.alt = `${item.title} poster`;
+          detailPosterImg.src = String(item.posterUrl);
+          detailPosterImg.style.display = "block";
+          detailPosterImg.onload = () => { detailPosterFallback.style.display = "none"; };
+          detailPosterImg.onerror = () => {
+            detailPosterImg.style.display = "none";
+            detailPosterFallback.style.display = "flex";
+            $("#detailPosterTiny").textContent = "Poster unavailable";
+          };
+        } else {
+          detailPosterImg.style.display = "none";
+          detailPosterFallback.style.display = "flex";
+          $("#detailPosterTiny").textContent = "Poster unavailable in sandbox";
+        }
+
+        const year = item.year ? String(item.year) : "—";
+        const runtime = (typeof item.runtime === "number" && item.runtime > 0) ? `${item.runtime} min` : "—";
+        const genres = Array.isArray(item.genres) && item.genres.length ? item.genres.join(", ") : "—";
+
+        const rating = (item.rating && typeof item.rating.value === "number")
+          ? `${item.rating.value.toFixed(1)} / 10 (${(item.rating.source||"rating").toUpperCase()})`
+          : "N/A";
+
+        detailKvs.innerHTML = `
+          <span class="kv"><b>Rating</b> <span>${esc(rating)}</span></span>
+          <span class="kv"><b>Year</b> <span>${esc(year)}</span></span>
+          <span class="kv"><b>Runtime</b> <span>${esc(runtime)}</span></span>
+          <span class="kv"><b>Genres</b> <span>${esc(genres)}</span></span>
+          <span class="kv"><b>Type</b> <span>${esc(item.mediaType === "tv" ? "TV Show" : "Movie")}</span></span>
+        `;
+
+        detailOverview.textContent = item.overview || "No overview available.";
+
+        // Links (official)
+        tmdbBtn.href = tmdbTitleUrl(item);
+        imdbBtn.href = imdbTitleUrl(item.imdbId);
+
+        // Watch Now defaults to TMDB watch page (official aggregator)
+        watchNowBtn.href = tmdbWatchUrl(item);
+
+        // If host provides official provider links, prefer them
+        if (Array.isArray(item.watchLinks) && item.watchLinks.length){
+          // Use the first as primary CTA if present
+          const first = item.watchLinks.find(x => x && x.url) || item.watchLinks[0];
+          if (first && first.url) watchNowBtn.href = String(first.url);
+        }
+
+        // Providers chips
+        providersRow.innerHTML = "";
+        const provs = Array.isArray(item.providers) ? item.providers.map(normalizeProviderSlug).filter(Boolean) : [];
+        const unique = Array.from(new Set(provs));
+        if (unique.length){
+          unique.slice(0, 14).forEach(slug => {
+            const chip = document.createElement("div");
+            chip.className = "providerChip";
+            const label = providerLabelFromSlug(slug);
+            const icon = label[0] ? label[0].toUpperCase() : "P";
+            chip.innerHTML = `<span class="picon" aria-hidden="true">${esc(icon)}</span><span>${esc(label)}</span>`;
+            providersRow.appendChild(chip);
+          });
+
+          // Also provide quick official search links (optional, safe/legal)
+          // We don't add a ton of buttons to avoid UI clutter; keep in "Watch Now" primary.
+        } else {
+          const empty = document.createElement("div");
+          empty.className = "tiny";
+          empty.textContent = "No provider info received. Use TMDB “Watch” link or search on your preferred platform.";
+          providersRow.appendChild(empty);
+        }
+
+        // Languages/subtitles (informational only)
+        if (item.audioLanguages || item.subtitleLanguages){
+          const a = Array.isArray(item.audioLanguages) ? item.audioLanguages.join(", ") : "—";
+          const s = Array.isArray(item.subtitleLanguages) ? item.subtitleLanguages.join(", ") : "—";
+          langInfo.textContent = `Audio: ${a} • Subtitles: ${s}`;
+        } else if (Array.isArray(item.languages) && item.languages.length){
+          langInfo.textContent = `Supported languages (from metadata): ${item.languages.join(", ")}`;
+        } else {
+          langInfo.textContent = "Not available";
+        }
+
+        // Cast & crew (optional)
+        if (item.cast || item.crew){
+          const cast = Array.isArray(item.cast) ? item.cast.slice(0, 12) : [];
+          const crew = Array.isArray(item.crew) ? item.crew.slice(0, 8) : [];
+          const parts = [];
+          if (cast.length) parts.push(`<b>Cast</b><ul>${cast.map(c => `<li>${esc(c.name)}${c.character ? ` <span class="tiny">as ${esc(c.character)}</span>` : ""}</li>`).join("")}</ul>`);
+          if (crew.length) parts.push(`<b>Crew</b><ul>${crew.map(c => `<li>${esc(c.name)}${c.job ? ` <span class="tiny">— ${esc(c.job)}</span>` : ""}</li>`).join("")}</ul>`);
+          castBody.innerHTML = parts.join("<div style='height:10px'></div>") || "Not available";
+        } else {
+          castBody.textContent = "Not available";
+        }
+
+        // Watchlist button state
+        syncWatchToggleBtn();
+      }
+
+      function syncWatchToggleBtn(){
+        const item = state.activeItem;
+        if (!item) return;
+        const key = `${item.mediaType}:${item.id}`;
+        const has = state.watchlist.has(key);
+        watchToggleBtn.textContent = has ? "✓ In Watchlist" : "➕ Watchlist";
+        watchToggleBtn.setAttribute("aria-label", has ? "Remove from watchlist" : "Add to watchlist");
+      }
+
+      async function openDetails(item){
+        setDetailsSkeleton(item.title || "Loading…");
+        showOverlay(detailsOverlay, closeDetailsBtn);
+
+        // Render immediately with what we have (card payload)…
+        renderDetails(item);
+
+        // …then try host enrichment (details, watch providers, videos, external IDs, etc.)
+        if (state.host.ok){
+          try{
+            const enriched = await BRIDGE.request("DETAILS", { id: item.id, mediaType: item.mediaType });
+            // Merge: host wins where provided
+            const merged = Object.assign({}, item, enriched || {});
+            renderDetails(merged);
+          }catch(_e){
+            // Keep basic details; don’t crash UI
+          }
+        }
+      }
+
+      function closeDetails(){
+        hideOverlay(detailsOverlay);
+        state.activeItem = null;
+      }
+
+      // Trailer behavior: in strict sandbox, embedding YouTube might be blocked/undesirable.
+      // We open official trailer URL in a new tab (host can handle popup policies).
+      function openTrailer(){
+        const item = state.activeItem;
+        if (!item) return;
+
+        // Prefer an official trailer URL provided by host
+        let url = item.trailerUrl || "";
+        if (!url && item.youtubeKey){
+          url = `https://www.youtube.com/watch?v=${encodeURIComponent(item.youtubeKey)}`;
+        }
+        if (!url){
+          // Fallback: search query on YouTube (still official YouTube, but not "official trailer" guaranteed)
+          const q = encodeURIComponent(`${item.title} official trailer`);
+          url = `https://www.youtube.com/results?search_query=${q}`;
+        }
+        BRIDGE.openUrl(url);
+      }
+
+      // =========================
+      // Watchlist
+      // =========================
+      function renderWatchlist(){
+        watchList.innerHTML = "";
+        const items = Array.from(state.watchlist.values());
+        if (!items.length){
+          const empty = document.createElement("div");
+          empty.className = "tiny";
+          empty.style.padding = "8px 2px";
+          empty.textContent = "Your watchlist is empty. Open a title and tap “Watchlist”.";
+          watchList.appendChild(empty);
+          return;
+        }
+        items.forEach(it => watchList.appendChild(makeCard(it)));
+      }
+
+      function toggleWatchlist(item){
+        if (!item) return;
+        const key = `${item.mediaType}:${item.id}`;
+        if (state.watchlist.has(key)) state.watchlist.delete(key);
+        else state.watchlist.set(key, item);
+
+        syncWatchToggleBtn();
+        renderWatchlist();
+
+        // Optional persistence: let host store watchlist in parent context
+        if (state.host.ok){
+          const payload = { items: Array.from(state.watchlist.values()).map(x => ({id:x.id, mediaType:x.mediaType, title:x.title, year:x.year, rating:x.rating, genres:x.genres, posterUrl:x.posterUrl, overview:x.overview, imdbId:x.imdbId, tmdbPath:x.tmdbPath, providers:x.providers})) };
+          BRIDGE.request("WATCHLIST_SET", payload).catch(() => {});
+        }
+      }
+
+      function clearWatchlist(){
+        state.watchlist.clear();
+        renderWatchlist();
+        if (state.host.ok){
+          BRIDGE.request("WATCHLIST_SET", { items: [] }).catch(() => {});
+        }
+      }
+
+      async function hydrateWatchlistFromHost(){
+        if (!state.host.ok) return;
+        try{
+          const res = await BRIDGE.request("WATCHLIST_GET", {});
+          const items = (res && Array.isArray(res.items)) ? res.items : [];
+          state.watchlist.clear();
+          items.forEach(it => {
+            if (!it || !it.id || !it.mediaType) return;
+            const key = `${it.mediaType}:${it.id}`;
+            state.watchlist.set(key, it);
+          });
+          renderWatchlist();
+        }catch(_e){
+          // ignore
+        }
+      }
+
+      // =========================
+      // Data fetching (via host bridge), with mock fallback
+      // =========================
+      function buildPayload(page){
+        return {
+          page,
+          mode: state.mode,
+          query: state.query,
+          sort: state.sort,
+          filters: {
+            type: state.filters.type,
+            lang: state.filters.lang,
+            genreId: state.filters.genreId,
+            platform: state.filters.platform,
+            minRating: state.filters.minRating,
+            year: state.filters.year
+          }
+        };
+      }
+
+      function applyMockQuery(items){
+        let out = items.slice();
+
+        // type
+        if (state.filters.type && state.filters.type !== "all"){
+          out = out.filter(x => x.mediaType === state.filters.type);
+        }
+        // rating
+        if (state.filters.minRating){
+          const min = Number(state.filters.minRating);
+          out = out.filter(x => x.rating && typeof x.rating.value === "number" && x.rating.value >= min);
+        }
+        // year
+        if (state.filters.year){
+          const yr = Number(state.filters.year);
+          out = out.filter(x => Number(x.year) === yr);
+        }
+        // genreId (mock uses names, so match by known mapping)
+        if (state.filters.genreId){
+          const g = state.genres.find(x => String(x.id) === String(state.filters.genreId));
+          if (g) out = out.filter(x => Array.isArray(x.genres) && x.genres.includes(g.name));
+        }
+        // platform
+        if (state.filters.platform){
+          const p = normalizeProviderSlug(state.filters.platform);
+          out = out.filter(x => Array.isArray(x.providers) && x.providers.map(normalizeProviderSlug).includes(p));
+        }
+        // query
+        if (state.query){
+          const s = state.query.toLowerCase();
+          out = out.filter(x => (x.title||"").toLowerCase().includes(s));
+        }
+        // mode
+        if (state.mode === "top"){
+          out.sort((a,b) => (b.rating?.value||0) - (a.rating?.value||0));
+        } else if (state.mode === "new"){
+          out.sort((a,b) => (b.year||0) - (a.year||0));
+        } else {
+          // trending: keep as-is
+        }
+        return out;
+      }
+
+      async function ensureGenres(){
+        // Fill from host if possible, otherwise mock
+        if (!state.host.ok){
+          fillGenreOptions(state.genres);
+          return;
+        }
+        try{
+          const g = await BRIDGE.request("GENRES", {});
+          if (g && Array.isArray(g.genres) && g.genres.length){
+            state.genres = g.genres;
+          }
+        }catch(_e){ /* ignore */ }
+        fillGenreOptions(state.genres);
+      }
+
+      async function fetchPage({page, append}){
+        if (state.loading) return;
+        setLoading(true, !append);
+
+        try{
+          if (state.host.ok){
+            const payload = buildPayload(page);
+            const res = await BRIDGE.request(state.query ? "SEARCH" : "DISCOVER", payload);
+
+            // Expect shape: {results, page, totalPages}
+            const results = (res && Array.isArray(res.results)) ? res.results : [];
+            state.page = Number(res.page || page || 1);
+            state.totalPages = Number(res.totalPages || 1);
+
+            // Normalize: enforce minimal fields
+            const normalized = results.map(x => ({
+              id: x.id,
+              mediaType: x.mediaType || x.type || "movie",
+              title: x.title || x.name || "Untitled",
+              year: x.year || x.releaseYear || x.firstAirYear || (x.release_date ? Number(String(x.release_date).slice(0,4)) : undefined),
+              rating: x.rating || (typeof x.voteAverage === "number" ? {source:"tmdb", value:x.voteAverage} : null),
+              genres: x.genres || x.genreNames || [],
+              runtime: x.runtime,
+              overview: x.overview || "",
+              posterUrl: x.posterUrl || x.posterDataUrl || "", // host may provide proxied/data URL for sandbox friendliness
+              providers: x.providers || [],
+              imdbId: x.imdbId || x.imdb_id,
+              tmdbPath: x.tmdbPath || x.tmdb_path || (x.mediaType === "tv" ? `/tv/${x.id}` : `/movie/${x.id}`),
+              youtubeKey: x.youtubeKey,
+              trailerUrl: x.trailerUrl,
+              watchLinks: x.watchLinks,
+              languages: x.languages,
+              audioLanguages: x.audioLanguages,
+              subtitleLanguages: x.subtitleLanguages
+            }));
+
+            if (append) state.items = state.items.concat(normalized);
+            else state.items = normalized;
+
+            renderGrid(state.items, false);
+          } else {
+            // mock fallback
+            const all = applyMockQuery(MOCK_ITEMS);
+            const per = 12;
+            const tp = Math.max(1, Math.ceil(all.length / per));
+            const p = clamp(page, 1, tp);
+            const slice = all.slice((p-1)*per, p*per);
+
+            state.page = p;
+            state.totalPages = tp;
+            if (append) state.items = state.items.concat(slice);
+            else state.items = slice;
+
+            renderGrid(state.items, false);
+          }
+        } catch (_e){
+          // Failure: if host errors out, fall back to mock (but keep user’s filters/query)
+          const all = applyMockQuery(MOCK_ITEMS);
+          const per = 12;
+          const tp = Math.max(1, Math.ceil(all.length / per));
+          const p = clamp(page, 1, tp);
+          const slice = all.slice((p-1)*per, p*per);
+
+          state.page = p;
+          state.totalPages = tp;
+          if (append) state.items = state.items.concat(slice);
+          else state.items = slice;
+
+          renderGrid(state.items, false);
+          setConnStatus(false, "Host error • Using fallback");
+        } finally {
+          setLoading(false, false);
+        }
+      }
+
+      function refresh(){
+        state.page = 1;
+        state.totalPages = 1;
+        fetchPage({page:1, append:false});
+      }
+
+      function loadMore(){
+        const next = state.page + 1;
+        if (next > state.totalPages) return;
+        fetchPage({page:next, append:true});
+      }
+
+      // =========================
+      // Event wiring
+      // =========================
+      function setTheme(theme){
+        document.body.setAttribute("data-theme", theme);
+        themeBtn.textContent = theme === "dark" ? "🌙" : "☀️";
+      }
+
+      themeBtn.addEventListener("click", () => {
+        const cur = document.body.getAttribute("data-theme") || "dark";
+        setTheme(cur === "dark" ? "light" : "dark");
+      });
+
+      refreshBtn.addEventListener("click", refresh);
+      loadMoreBtn.addEventListener("click", loadMore);
+
+      chipTrending.addEventListener("click", () => { setChipMode("trending"); refresh(); });
+      chipTop.addEventListener("click", () => { setChipMode("top"); state.sort = "vote_average.desc"; sortSel.value = state.sort; refresh(); });
+      chipNew.addEventListener("click", () => { setChipMode("new"); refresh(); });
+
+      function syncFiltersFromUI(){
+        state.filters.type = typeSel.value;
+        state.filters.lang = langSel.value;
+        state.filters.genreId = genreSel.value;
+        state.filters.platform = platformSel.value;
+        state.filters.minRating = ratingSel.value;
+        state.filters.year = yearSel.value;
+        state.sort = sortSel.value;
+
+        // Adjust mode when searching
+        state.mode = state.query ? "search" : state.mode;
+        if (!state.query && state.mode === "search") setChipMode("trending");
+      }
+
+      const onFilterChange = () => { syncFiltersFromUI(); refresh(); };
+      [typeSel, langSel, genreSel, platformSel, ratingSel, yearSel, sortSel].forEach(el => el.addEventListener("change", onFilterChange));
+
+      const onSearch = debounce(() => {
+        state.query = (q.value || "").trim();
+        syncFiltersFromUI();
+        refresh();
+      }, 320);
+
+      q.addEventListener("input", onSearch);
+      q.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); state.query = (q.value || "").trim(); syncFiltersFromUI(); refresh(); }
+        if (e.key === "Escape") { q.blur(); }
+      });
+
+      // Details modal events
+      closeDetailsBtn.addEventListener("click", closeDetails);
+      detailsOverlay.addEventListener("click", (e) => { if (e.target === detailsOverlay) closeDetails(); });
+      trailerBtn.addEventListener("click", openTrailer);
+      watchToggleBtn.addEventListener("click", () => toggleWatchlist(state.activeItem));
+
+      castAcc.querySelector(".accHead").addEventListener("click", () => {
+        const isOpen = castAcc.dataset.open === "true";
+        castAcc.dataset.open = isOpen ? "false" : "true";
+        castChevron.textContent = isOpen ? "▾" : "▴";
+      });
+
+      // Watchlist modal events
+      watchlistBtn.addEventListener("click", () => { renderWatchlist(); showOverlay(watchOverlay, closeWatchBtn); });
+      closeWatchBtn.addEventListener("click", () => hideOverlay(watchOverlay));
+      watchOverlay.addEventListener("click", (e) => { if (e.target === watchOverlay) hideOverlay(watchOverlay); });
+      clearWatchBtn.addEventListener("click", clearWatchlist);
+
+      // Admin modal events
+      adminBtn.addEventListener("click", () => showOverlay(adminOverlay, closeAdminBtn));
+      closeAdminBtn.addEventListener("click", () => hideOverlay(adminOverlay));
+      adminOverlay.addEventListener("click", (e) => { if (e.target === adminOverlay) hideOverlay(adminOverlay); });
+
+      // Global escape closes topmost modal
+      window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (adminOverlay.classList.contains("show")) return hideOverlay(adminOverlay);
+        if (watchOverlay.classList.contains("show")) return hideOverlay(watchOverlay);
+        if (detailsOverlay.classList.contains("show")) return closeDetails();
+      });
+
+      // Infinite-ish scroll: load more near bottom
+      window.addEventListener("scroll", debounce(() => {
+        const nearBottom = (window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 700);
+        if (nearBottom && !state.loading && state.page < state.totalPages){
+          loadMore();
+        }
+      }, 160));
+
+      // =========================
+      // Boot
+      // =========================
+      function boot(){
+        fillYearOptions();
+        fillGenreOptions(state.genres);
+        setTheme("dark");
+        setChipMode("trending");
+        setLoading(true, true);
+
+        // Connect to host bridge (parent fetches real-time TMDB)
+        BRIDGE.hello().then(async (res) => {
+          if (res && res.ok){
+            state.host.ok = true;
+            state.host.info = res.info || null;
+            setConnStatus(true, "Host connected • Real-time via parent");
+            await ensureGenres();
+            await hydrateWatchlistFromHost();
+            refresh();
+          } else {
+            state.host.ok = false;
+            setConnStatus(false, "No host • Using fallback data");
+            ensureGenres();
+            refresh();
+          }
+        });
+
+        // If host sends push events (optional), you can handle them here
+        BRIDGE.subscribe((evt) => {
+          if (evt.type !== "event") return;
+          // Example: host can push updated results, locale, region, etc.
+          if (evt.event === "RESULTS_PUSH" && evt.payload && Array.isArray(evt.payload.results)){
+            // Optional live update; keep it conservative.
+            const normalized = evt.payload.results.map(x => ({
+              id: x.id,
+              mediaType: x.mediaType || x.type || "movie",
+              title: x.title || x.name || "Untitled",
+              year: x.year,
+              rating: x.rating,
+              genres: x.genres || [],
+              runtime: x.runtime,
+              overview: x.overview || "",
+              posterUrl: x.posterUrl || "",
+              providers: x.providers || [],
+              imdbId: x.imdbId,
+              tmdbPath: x.tmdbPath,
+              youtubeKey: x.youtubeKey,
+              trailerUrl: x.trailerUrl,
+              watchLinks: x.watchLinks
+            }));
+            state.items = normalized;
+            state.page = Number(evt.payload.page || 1);
+            state.totalPages = Number(evt.payload.totalPages || 1);
+            renderGrid(state.items, false);
+          }
+        });
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
